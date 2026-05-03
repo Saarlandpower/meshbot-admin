@@ -1,0 +1,132 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SERVICE='saarmesh-bot-mc.service'
+APP_DIR='/opt/MeshCore'
+OVERRIDE='/etc/systemd/system/saarmesh-bot-mc.service.d/override.conf'
+UNIT='/etc/systemd/system/saarmesh-bot-mc.service'
+SERIAL='/dev/serial/by-id/usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_Controller_0001-if00-port0'
+NINA_HOST='nina.api.proxy.bund.dev'
+OPENWEATHER_HOST='api.openweathermap.org'
+
+cmd="${1:-help}"
+
+case "$cmd" in
+  status)
+    echo '== SERVICE STATUS =='
+    sudo systemctl status --no-pager -l "$SERVICE" || true
+    echo
+    echo '== PROCESS =='
+    ps aux | grep -E 'saarmesh_bot_mc.py|MeshCore' | grep -v grep || true
+    echo
+    echo '== SERIAL OWNER =='
+    sudo lsof "$SERIAL" || true
+    ;;
+  restart)
+    sudo systemctl restart "$SERVICE"
+    sudo systemctl status --no-pager -l "$SERVICE"
+    ;;
+  stop)
+    sudo systemctl stop "$SERVICE"
+    sudo systemctl status --no-pager -l "$SERVICE" || true
+    ;;
+  start)
+    sudo systemctl start "$SERVICE"
+    sudo systemctl status --no-pager -l "$SERVICE"
+    ;;
+  logs)
+    lines="${2:-100}"
+    journalctl -u "$SERVICE" -n "$lines" --no-pager
+    ;;
+  follow)
+    journalctl -u "$SERVICE" -f
+    ;;
+  config)
+    echo '== UNIT =='
+    sudo cat "$UNIT"
+    echo
+    echo '== OVERRIDE =='
+    sudo cat "$OVERRIDE" || true
+    ;;
+  env)
+    sudo systemctl show "$SERVICE" --property=Environment --no-pager
+    ;;
+  tree)
+    find "$APP_DIR" -maxdepth 2 -type f | sort
+    ;;
+  health)
+    echo '== HOST =='
+    hostnamectl 2>/dev/null || hostname
+    echo
+    echo '== UPTIME =='
+    uptime
+    echo
+    echo '== DISK =='
+    df -h
+    echo
+    echo '== MEM =='
+    free -h
+    echo
+    echo '== PORTS =='
+    ss -tulpn | grep -E '22|80|5000|8086|8088|8090|34001|8754' || true
+    ;;
+  serial)
+    ls -l /dev/ttyUSB* /dev/ttyACM* /dev/serial/by-id/* 2>/dev/null || true
+    ;;
+  nina)
+    echo '== DNS =='
+    getent hosts "$NINA_HOST" || true
+    echo
+    echo '== HTTPS HEAD =='
+    curl -I --max-time 10 "https://$NINA_HOST/" || true
+    ;;
+  doctor)
+    echo '== SERVICE =='
+    sudo systemctl is-active "$SERVICE" || true
+    echo
+    echo '== SERIAL =='
+    ls -l /dev/ttyUSB* /dev/ttyACM* /dev/serial/by-id/* 2>/dev/null || true
+    echo
+    echo '== SERIAL OWNER =='
+    sudo lsof "$SERIAL" || true
+    echo
+    echo '== NINA DNS =='
+    getent hosts "$NINA_HOST" || true
+    echo
+    echo '== NINA HTTPS =='
+    curl -I --max-time 10 "https://$NINA_HOST/" || true
+    echo
+    echo '== OPENWEATHER DNS =='
+    getent hosts "$OPENWEATHER_HOST" || true
+    echo
+    echo '== LAST LOGS =='
+    journalctl -u "$SERVICE" -n 20 --no-pager || true
+    ;;
+  backup)
+    ts=$(date +%Y%m%d-%H%M%S)
+    out="$HOME/meshcore_bot_manual_backups/meshcore-manual-$ts.tar.gz"
+    mkdir -p "$HOME/meshcore_bot_manual_backups"
+    tar czf "$out" -C /opt MeshCore
+    echo "$out"
+    ;;
+  help|*)
+    cat <<'EOT'
+meshbot-admin commands:
+  status        Show service, process, and serial lock info
+  restart       Restart bot service
+  stop          Stop bot service
+  start         Start bot service
+  logs [N]      Show last N journal lines (default 100)
+  follow        Follow live journal logs
+  config        Show unit + override config
+  env           Show systemd environment
+  tree          List project files under /opt/MeshCore
+  health        Host health summary
+  serial        Show serial devices
+  nina          Check DNS/HTTPS reachability for NINA
+  doctor        Combined quick diagnostics
+  backup        Create tar.gz backup path output
+  help          Show this help
+EOT
+    ;;
+esac
