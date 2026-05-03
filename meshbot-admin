@@ -6,8 +6,16 @@ APP_DIR='/opt/MeshCore'
 OVERRIDE='/etc/systemd/system/saarmesh-bot-mc.service.d/override.conf'
 UNIT='/etc/systemd/system/saarmesh-bot-mc.service'
 SERIAL='/dev/serial/by-id/usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_Controller_0001-if00-port0'
-NINA_HOST='nina.api.proxy.bund.dev'
+NINA_HOST='warnung.bund.de'
 OPENWEATHER_HOST='api.openweathermap.org'
+
+SERVICE="${MESHBOT_SERVICE:-$SERVICE}"
+APP_DIR="${MESHBOT_APP_DIR:-$APP_DIR}"
+OVERRIDE="${MESHBOT_OVERRIDE:-$OVERRIDE}"
+UNIT="${MESHBOT_UNIT:-$UNIT}"
+SERIAL="${MESHBOT_SERIAL:-$SERIAL}"
+NINA_HOST="${MESHBOT_NINA_HOST:-$NINA_HOST}"
+OPENWEATHER_HOST="${MESHBOT_OPENWEATHER_HOST:-$OPENWEATHER_HOST}"
 
 cmd="${1:-help}"
 

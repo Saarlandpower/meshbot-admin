@@ -52,15 +52,24 @@ meshbot-admin doctor
 
 ## Hinweise
 
-Die aktuelle Version ist auf einen konkreten MeshCore-Bot-Service zugeschnitten:
+Standardmäßig ist das Tool auf einen konkreten MeshCore-Bot-Service zugeschnitten:
 
 - Service: `saarmesh-bot-mc.service`
 - App-Pfad: `/opt/MeshCore`
 - systemd Override: `/etc/systemd/system/saarmesh-bot-mc.service.d/override.conf`
 - Unit: `/etc/systemd/system/saarmesh-bot-mc.service`
 - Serial: `/dev/serial/by-id/usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_Controller_0001-if00-port0`
+- NINA-Host: `warnung.bund.de`
 
-Für eine allgemeinere Veröffentlichung kann das später noch parameterisiert werden.
+Die wichtigsten Pfade und Hosts lassen sich per Umgebungsvariablen überschreiben:
+
+- `MESHBOT_SERVICE`
+- `MESHBOT_APP_DIR`
+- `MESHBOT_OVERRIDE`
+- `MESHBOT_UNIT`
+- `MESHBOT_SERIAL`
+- `MESHBOT_NINA_HOST`
+- `MESHBOT_OPENWEATHER_HOST`
 
 ## Lizenz
 
