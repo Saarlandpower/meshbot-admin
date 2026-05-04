@@ -1,6 +1,6 @@
 # meshbot-admin
 
-Kleines Bash-Admin-Tool für den Betrieb eines MeshCore-basierten SaarMesh-Bots unter systemd.
+Kleines Bash-Admin-Tool für den Betrieb eines MeshCore-basierten Bots unter systemd.
 
 ## Funktionen
 
